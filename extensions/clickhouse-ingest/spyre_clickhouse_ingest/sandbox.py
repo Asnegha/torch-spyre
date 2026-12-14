@@ -155,6 +155,7 @@ class Sandbox:
             "published_at >= now() - INTERVAL {days} DAY",
             "(published_at, target_type, target_prefix)",
         ),
+        ("bench_cases", "1", "(component, type, name)"),
         ("environments", "1", "(name, spec_digest)"),
         ("node_classes", "1", "(name, spec_digest)"),
         ("environment_fingerprints", "1", "(env_id, fingerprint_version)"),

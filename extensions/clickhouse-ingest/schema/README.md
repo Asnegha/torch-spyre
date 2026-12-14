@@ -51,6 +51,7 @@ Applying them in filename order works from an empty database.
 | `88-bench-anchored-verdicts.sql` | `v_benchmark_series_runs`, `v_benchmark_anchor`, `v_benchmark_anchored_verdicts` (a fixed accepted baseline per series beside the rolling verdict; changes no existing view) | 20, 30, 49, 50, 60, 62, 83, 85, 86 |
 | `89-bench-invalidation-preview.sql` | `v_bench_repeat_scope`, `v_bench_invalidation_impact`, `v_bench_invalidation_summary`, `v_bench_scope_hits` (parameterized) | 60, 82, 83 |
 | `90-bench-span-values.sql` | OPTIONAL: `bench_span_values`, `mv_bench_span_values`, `v_bench_spans_fast` (an insert-triggered copy of the unnested spans) | 30, 83, 87 |
+| `91-bench-cases.sql` | `bench_cases`, `v_bench_cases` (the case names each component's benchmarks expand to, seeded by migration 030; read by the dashboard's spyre-bench Launch page) | — |
 
 ### Benchmark schema stack (81-90)
 
@@ -65,8 +66,8 @@ exclusion (edits to 50/52/55/60/62/70 plus migrations 025 and 029), verdict view
 | `89` | invalidation preview |
 | `90` | optional span-values table and its materialized view (the trace views' speed path) |
 
-Migration numbers: `025` is the reader exclusion; `028` (`ci_requests` accepts the `comment` channel) and `029`
-(the HUD projection skips bench rows) are rerunnable. `026` (the `reference` and `bench` upload formats) belongs
+Migration numbers: `025` is the reader exclusion; `028` (`ci_requests` accepts the `comment` channel), `029`
+(the HUD projection skips bench rows) and `030` (seeds `bench_cases`) are rerunnable. `026` (the `reference` and `bench` upload formats) belongs
 to the bundle kinds and `027` is not used. The ledger is per file, so a gap in the numbers is harmless.
 
 Behaviour notes for consumers of the stack:
@@ -241,7 +242,7 @@ EXISTS` and `ADD ... IF NOT EXISTS`/`DROP ... IF EXISTS` are idempotent; an `INS
 If a migration still fails part-way (a sync times out, a replica goes down), the DDL it started may
 keep running on the other replicas, and its ledger row is not written. Migrations marked
 `-- RERUNNABLE` (`grep -l RERUNNABLE schema/migrations/*.sql`: today `007`, `009`, `010`, `012`, `023`,
-`025`, `028` and `029`) can be run again with `--cluster <c> --rerun <migration.sql>`, which first re-checks that the
+`025`, `028`, `029` and `030`) can be run again with `--cluster <c> --rerun <migration.sql>`, which first re-checks that the
 tables it inserts into are Replicated. Any other migration must not be rerun, in particular the
 unmarked ones that insert rows (`002`, `003`, `006`, `013`, `019`): look at what ran
 (`system.query_log`), run its remaining statements by hand on the connected replica, and record it.
